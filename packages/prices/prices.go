@@ -2,7 +2,6 @@ package prices
 
 import (
 	"errors"
-	"fmt"
 	"price_calculator/packages/conversion"
 	"price_calculator/packages/filemanager"
 )
@@ -10,25 +9,24 @@ import (
 type taxIncludedPricesType map[string]string
 
 type taxIncludedPriceJob struct {
-	IOManager         filemanager.FileManager
-	InputPrices       []float64
-	taxRate           float64
-	TaxIncludedPrices taxIncludedPricesType
+	IOManager         filemanager.FileManager `json:"-"`
+	InputPrices       []float64	`json:"input_prices"`
+	TaxRate           float64 `json:"tax_rate"`
+	TaxIncludedPrices taxIncludedPricesType `json:"tax_included_price"`
 }
 
-func (job *taxIncludedPriceJob) Process(index int) {
+func (job *taxIncludedPriceJob) Process(index int) (error) {
 	err := job.LoadData()
 
 	if err != nil {
-		fmt.Println(err)
-		return
+		return err
 	}
 
 	result := make(taxIncludedPricesType)
 
 	for _, price := range job.InputPrices {
 		priceStrConv := conversion.ConvertFloatToString(price, 2)
-		result[priceStrConv] = conversion.ConvertFloatToString(price*(1+job.taxRate), 2)
+		result[priceStrConv] = conversion.ConvertFloatToString(price*(1+job.TaxRate), 2)
 	}
 
 	job.TaxIncludedPrices = result
@@ -36,11 +34,12 @@ func (job *taxIncludedPriceJob) Process(index int) {
 	jsonFile, err := conversion.ConvertToJson(job)
 
 	if err != nil {
-		fmt.Println(err)
-		return
+		return err
 	}
 
 	job.IOManager.WriteFile(jsonFile)
+
+	return nil
 }
 
 func (job *taxIncludedPriceJob) LoadData() error {
@@ -48,8 +47,7 @@ func (job *taxIncludedPriceJob) LoadData() error {
 	file, err := job.IOManager.ReadFile()
 
 	if err != nil {
-		fmt.Println(err)
-		return nil
+		return err
 	}
 
 	strFile := string(file)
@@ -66,7 +64,7 @@ func (job *taxIncludedPriceJob) LoadData() error {
 }
 func NewTaxIncludedPriceJob(taxRate float64, fm filemanager.FileManager) *taxIncludedPriceJob {
 	return &taxIncludedPriceJob{
-		taxRate:   taxRate,
+		TaxRate:   taxRate,
 		IOManager: fm,
 	}
 }

@@ -11,7 +11,12 @@ func main() {
 	for index, tax := range taxRates {
 		fm := filemanager.NewFileManager("prices.txt", fmt.Sprintf("./results/result_0%v.json", index))
 		taxJobCalculator := prices.NewTaxIncludedPriceJob(tax, *fm)
-		taxJobCalculator.Process(index)
+		err :=taxJobCalculator.Process(index)
+
+		if err != nil {
+			fmt.Println("Could not process job: ")
+			fmt.Println(err)
+		}
 
 	}
 
