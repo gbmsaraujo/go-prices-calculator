@@ -10,16 +10,17 @@ type taxIncludedPricesType map[string]string
 
 type taxIncludedPriceJob struct {
 	IOManager         filemanager.FileManager `json:"-"`
-	InputPrices       []float64	`json:"input_prices"`
-	TaxRate           float64 `json:"tax_rate"`
-	TaxIncludedPrices taxIncludedPricesType `json:"tax_included_price"`
+	InputPrices       []float64               `json:"input_prices"`
+	TaxRate           float64                 `json:"tax_rate"`
+	TaxIncludedPrices taxIncludedPricesType   `json:"tax_included_price"`
 }
 
-func (job *taxIncludedPriceJob) Process(index int) (error) {
+func (job *taxIncludedPriceJob) Process(doneChan chan bool, errorChan chan error) {
 	err := job.LoadData()
 
 	if err != nil {
-		return err
+		errorChan <- err
+		return 
 	}
 
 	result := make(taxIncludedPricesType)
@@ -34,12 +35,13 @@ func (job *taxIncludedPriceJob) Process(index int) (error) {
 	jsonFile, err := conversion.ConvertToJson(job)
 
 	if err != nil {
-		return err
+		errorChan <- err
+		return 
 	}
 
-	job.IOManager.WriteFile(jsonFile)
+	errorChan <- job.IOManager.WriteFile(jsonFile)
+	doneChan <- true
 
-	return nil
 }
 
 func (job *taxIncludedPriceJob) LoadData() error {

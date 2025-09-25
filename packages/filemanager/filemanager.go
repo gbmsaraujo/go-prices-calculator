@@ -4,8 +4,8 @@ import (
 	"errors"
 	"os"
 	"price_calculator/packages/conversion"
+	"time"
 )
-
 
 type FileManager struct {
 	InputFilePath  string
@@ -23,6 +23,7 @@ func (fm *FileManager) ReadFile() ([]byte, error) {
 }
 
 func (fm *FileManager) WriteFile(data []byte) error {
+	time.Sleep(3 * time.Second)
 	err := os.WriteFile(fm.OutputFilePath, data, 0644)
 
 	if err != nil {
@@ -32,9 +33,9 @@ func (fm *FileManager) WriteFile(data []byte) error {
 	return nil
 }
 
-func NewFileManager(inputFilePath, outputFilePath string) *FileManager{
+func NewFileManager(inputFilePath, outputFilePath string) *FileManager {
 	return &FileManager{
-		InputFilePath: inputFilePath,
+		InputFilePath:  inputFilePath,
 		OutputFilePath: outputFilePath,
 	}
 }
